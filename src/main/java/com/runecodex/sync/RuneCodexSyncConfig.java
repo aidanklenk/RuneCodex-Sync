@@ -12,8 +12,8 @@ public interface RuneCodexSyncConfig extends Config
 	@ConfigItem(
 		keyName = "enabled",
 		name = "Send data to RuneCodex",
-		description = "Send your name, bank, worn and carried items, levels, quests, diaries and loot to runecodex.wiki",
-		warning = "This sends your character name, bank, worn and carried items, skill XP, quest and diary progress and loot to runecodex.wiki, "
+		description = "Send your name, bank, worn and carried items, levels, quests, diaries, combat achievements and loot to runecodex.wiki",
+		warning = "This sends your character name, bank, worn and carried items, skill XP, quest, diary and combat achievement progress and loot to runecodex.wiki, "
 			+ "a third-party site not run by RuneLite. Your IP address is visible to that server.",
 		position = 0
 	)
@@ -62,7 +62,7 @@ public interface RuneCodexSyncConfig extends Config
 	@ConfigItem(
 		keyName = "collectionLog",
 		name = "Send collection log",
-		description = "Also send the items on collection log pages you open, which ticks off your pets. Needs a link token",
+		description = "Also send your collection log. Open the log and press Search to send all of it. Needs a link token",
 		position = 2
 	)
 	default boolean collectionLog()

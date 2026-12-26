@@ -91,4 +91,17 @@ public class PendingTest
 		// An item moved from the bank to the backpack is a change too.
 		assertNotEquals(Upload.mark(bank, worn), Upload.mark(Collections.singletonList(new Upload.Item(995, 5)), java.util.Arrays.asList(new Upload.Item(4151, 1), new Upload.Item(1163, 1))));
 	}
+
+	@Test
+	public void combatTasksAreSentOnceAndSurviveAFailure()
+	{
+		Pending p = new Pending();
+		p.combatTasks(Collections.singletonMap("3", 5));
+		assertFalse(p.isEmpty());
+		Upload failed = p.take("Zezima");
+		assertEquals(Integer.valueOf(5), failed.combatTasks.get("3"));
+		assertTrue(p.isEmpty());
+		p.restore(failed);
+		assertEquals(Integer.valueOf(5), p.take("Zezima").combatTasks.get("3"));
+	}
 }

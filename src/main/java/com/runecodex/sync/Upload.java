@@ -60,6 +60,8 @@ class Upload
 	Map<String, Integer> levels;
 	Map<String, String> quests;
 	Map<String, String> diaries;
+	/** Finished combat achievements as the game keeps them: 32 to a number, a bit for each. */
+	Map<String, Integer> combatTasks;
 	List<Item> collectionLog;
 	List<Loot> lootEvents;
 }
@@ -76,6 +78,7 @@ class Pending
 	private boolean leveled;
 	private final Map<String, String> quests = new LinkedHashMap<>();
 	private final Map<String, String> diaries = new LinkedHashMap<>();
+	private final Map<String, Integer> combatTasks = new LinkedHashMap<>();
 	private final Map<Integer, Upload.Item> log = new LinkedHashMap<>();
 	private final List<Upload.Loot> loot = new ArrayList<>();
 
@@ -95,12 +98,12 @@ class Pending
 	/** Only XP has changed: nothing a player would look for on the site yet, so it can wait for the next real change. */
 	synchronized boolean onlyXp()
 	{
-		return bank == null && !leveled && !levels.isEmpty() && quests.isEmpty() && diaries.isEmpty() && log.isEmpty() && loot.isEmpty();
+		return bank == null && !leveled && !levels.isEmpty() && quests.isEmpty() && diaries.isEmpty() && combatTasks.isEmpty() && log.isEmpty() && loot.isEmpty();
 	}
 
 	synchronized boolean isEmpty()
 	{
-		return bank == null && levels.isEmpty() && quests.isEmpty() && diaries.isEmpty() && log.isEmpty() && loot.isEmpty();
+		return bank == null && levels.isEmpty() && quests.isEmpty() && diaries.isEmpty() && combatTasks.isEmpty() && log.isEmpty() && loot.isEmpty();
 	}
 
 	synchronized void quests(Map<String, String> values)
@@ -111,6 +114,11 @@ class Pending
 	synchronized void diaries(Map<String, String> values)
 	{
 		diaries.putAll(values);
+	}
+
+	synchronized void combatTasks(Map<String, Integer> values)
+	{
+		combatTasks.putAll(values);
 	}
 
 	synchronized void collectionLog(List<Upload.Item> items)
@@ -127,7 +135,7 @@ class Pending
 	/** Removes and returns the next upload, or null if there's nothing to send. */
 	synchronized Upload take(String rsName)
 	{
-		if (bank == null && levels.isEmpty() && quests.isEmpty() && diaries.isEmpty() && log.isEmpty() && loot.isEmpty())
+		if (bank == null && levels.isEmpty() && quests.isEmpty() && diaries.isEmpty() && combatTasks.isEmpty() && log.isEmpty() && loot.isEmpty())
 		{
 			return null;
 		}
@@ -141,6 +149,7 @@ class Pending
 		leveled = false;
 		u.quests = drain(quests);
 		u.diaries = drain(diaries);
+		u.combatTasks = drain(combatTasks);
 		if (!log.isEmpty())
 		{
 			u.collectionLog = new ArrayList<>(log.values());
@@ -176,6 +185,10 @@ class Pending
 		{
 			u.diaries.forEach(diaries::putIfAbsent);
 		}
+		if (u.combatTasks != null)
+		{
+			u.combatTasks.forEach(combatTasks::putIfAbsent);
+		}
 		if (u.collectionLog != null)
 		{
 			u.collectionLog.forEach(i -> log.putIfAbsent(i.id, i));
@@ -195,6 +208,7 @@ class Pending
 		leveled = false;
 		quests.clear();
 		diaries.clear();
+		combatTasks.clear();
 		log.clear();
 		loot.clear();
 	}

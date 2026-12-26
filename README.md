@@ -6,9 +6,9 @@ using a link token made on `/osrs/link`.
 | Sent | When |
 | --- | --- |
 | Bank items (ids and quantities), and what is worn and in the backpack | the bank is closed, if anything changed since it was last sent |
-| Skill XP, quest states, achievement diary tiers | after login, then changes |
+| Skill XP, quest states, achievement diary tiers, finished combat achievements | after login, then changes |
 | Loot (source, items, time) | on Loot Tracker's `LootReceived` |
-| Collection log items on open pages | only with "Send collection log" on |
+| Collection log: all of it when you press Search in the log, otherwise the pages you open | only with "Send collection log" on |
 
 Without a token, and only with "Share drops anonymously" on (off by default):
 totals of the monsters killed and their drops, every ten minutes, to

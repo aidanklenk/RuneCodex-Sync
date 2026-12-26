@@ -33,6 +33,7 @@ import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.events.MenuOpened;
 import net.runelite.api.events.ScriptPostFired;
+import net.runelite.api.events.ScriptPreFired;
 import net.runelite.api.events.WidgetClosed;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
@@ -95,6 +96,18 @@ public class RuneCodexSyncPlugin extends Plugin
 	private static final long XP_EVERY_MS = 30 * 60_000;
 	/** Quests are read when quest points change, and otherwise once in this many checks (about 50 minutes). */
 	private static final int QUEST_CHECKS = 30;
+	/** Runs once per obtained item when Search is pressed in the collection log. */
+	private static final int COLLECTION_SEARCH_ITEM = 4100;
+	/** Finished combat achievements, 32 to a number, in the order of the tasks' own IDs. */
+	private static final int[] COMBAT_TASKS = {
+		VarPlayerID.CA_TASK_COMPLETED_0, VarPlayerID.CA_TASK_COMPLETED_1, VarPlayerID.CA_TASK_COMPLETED_2,
+		VarPlayerID.CA_TASK_COMPLETED_3, VarPlayerID.CA_TASK_COMPLETED_4, VarPlayerID.CA_TASK_COMPLETED_5,
+		VarPlayerID.CA_TASK_COMPLETED_6, VarPlayerID.CA_TASK_COMPLETED_7, VarPlayerID.CA_TASK_COMPLETED_8,
+		VarPlayerID.CA_TASK_COMPLETED_9, VarPlayerID.CA_TASK_COMPLETED_10, VarPlayerID.CA_TASK_COMPLETED_11,
+		VarPlayerID.CA_TASK_COMPLETED_12, VarPlayerID.CA_TASK_COMPLETED_13, VarPlayerID.CA_TASK_COMPLETED_14,
+		VarPlayerID.CA_TASK_COMPLETED_15, VarPlayerID.CA_TASK_COMPLETED_16, VarPlayerID.CA_TASK_COMPLETED_17,
+		VarPlayerID.CA_TASK_COMPLETED_18, VarPlayerID.CA_TASK_COMPLETED_19, VarPlayerID.CA_TASK_COMPLETED_20
+	};
 	private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
 	/** Ticks after login before the game's values can be trusted. */
 	private static final int LOGIN_TICKS = 8;
@@ -132,6 +145,7 @@ public class RuneCodexSyncPlugin extends Plugin
 	private final Map<String, Integer> sentLevels = new LinkedHashMap<>();
 	private final Map<String, String> sentQuests = new LinkedHashMap<>();
 	private final Map<String, String> sentDiaries = new LinkedHashMap<>();
+	private final Map<String, Integer> sentTasks = new LinkedHashMap<>();
 	/** Who is logged in, with their code. Null until their name is known. */
 	private volatile Codes.Character character;
 	private volatile boolean sending;
@@ -191,6 +205,7 @@ public class RuneCodexSyncPlugin extends Plugin
 		sentLevels.clear();
 		sentQuests.clear();
 		sentDiaries.clear();
+		sentTasks.clear();
 		bankSeen = null;
 		sentBank = null;
 		lastQp = -1;
@@ -397,6 +412,17 @@ public class RuneCodexSyncPlugin extends Plugin
 		diaries.put("Karamja Medium", karamja(VarbitID.ATJUN_MED_DONE, VarbitID.KARAMJA_MED_COUNT, 19));
 		diaries.put("Karamja Hard", karamja(VarbitID.ATJUN_HARD_DONE, VarbitID.KARAMJA_HARD_COUNT, 10));
 		pending.diaries(changed(diaries, sentDiaries));
+
+		Map<String, Integer> tasks = new LinkedHashMap<>();
+		for (int i = 0; i < COMBAT_TASKS.length; i++)
+		{
+			int bits = client.getVarpValue(COMBAT_TASKS[i]);
+			if (bits != 0)
+			{
+				tasks.put(Integer.toString(i), bits);
+			}
+		}
+		pending.combatTasks(changed(tasks, sentTasks));
 	}
 
 	/** Karamja's first three tiers: finished when every task is done, or the reward has been claimed (2). */
@@ -608,6 +634,26 @@ public class RuneCodexSyncPlugin extends Plugin
 		return Text.removeTags(itemManager.getItemComposition(itemManager.canonicalize(id)).getMembersName());
 	}
 
+	/**
+	 * Pressing Search in the collection log makes the game run this script once for every item
+	 * the player has, so the whole log can be read without opening each page.
+	 */
+	@Subscribe
+	public void onScriptPreFired(ScriptPreFired event)
+	{
+		if (event.getScriptId() != COLLECTION_SEARCH_ITEM || !config.collectionLog() || !collecting() || event.getScriptEvent() == null)
+		{
+			return;
+		}
+		Object[] args = event.getScriptEvent().getArguments();
+		if (args == null || args.length < 2 || !(args[1] instanceof Integer) || (int) args[1] <= 0)
+		{
+			return;
+		}
+		int quantity = args.length > 2 && args[2] instanceof Integer ? Math.max(1, (int) args[2]) : 1;
+		pending.collectionLog(List.of(new Upload.Item((int) args[1], quantity)));
+	}
+
 	@Subscribe
 	public void onScriptPostFired(ScriptPostFired event)
 	{
@@ -787,6 +833,7 @@ public class RuneCodexSyncPlugin extends Plugin
 			sentLevels.clear();
 			sentQuests.clear();
 			sentDiaries.clear();
+			sentTasks.clear();
 			sentBank = null;
 			lastQp = -1;
 		});
