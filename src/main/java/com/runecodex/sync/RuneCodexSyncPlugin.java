@@ -51,10 +51,8 @@ import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.ItemStack;
 import net.runelite.client.plugins.Plugin;
-import net.runelite.client.plugins.PluginDependency;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.loottracker.LootReceived;
-import net.runelite.client.plugins.loottracker.LootTrackerPlugin;
 import net.runelite.client.task.Schedule;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
@@ -75,7 +73,6 @@ import okhttp3.Response;
 	description = "Look things up on RuneCodex, and send your bank, levels, quests and loot to your account there",
 	tags = {"runecodex", "wiki", "bank", "quests", "loot", "sync"}
 )
-@PluginDependency(LootTrackerPlugin.class)
 public class RuneCodexSyncPlugin extends Plugin
 {
 	private static final String URL = "https://runecodex.wiki/api/sync-game";
