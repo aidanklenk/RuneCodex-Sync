@@ -46,11 +46,11 @@ Karamja easy, medium and hard are read from their task counts and reward varbits
 
 ## Build and test
 
-Java 11 or newer and Gradle (or `./gradlew`):
+Java 17 or newer (tested on Java 25) and `./gradlew`, or `gradlew.bat` on Windows:
 
 ```sh
-gradle build     # compiles and runs the unit tests
-gradle run       # starts RuneLite with the plugin (sign in with a Jagex account:
+./gradlew build  # compiles and runs the unit tests
+./gradlew run    # starts RuneLite with the plugin (sign in with a Jagex account:
                  # https://github.com/runelite/runelite/wiki/Using-Jagex-Accounts)
 ```
 
